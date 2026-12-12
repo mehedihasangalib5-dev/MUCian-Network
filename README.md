@@ -1,11 +1,13 @@
-# MUCIAN Network - Notice Portal
+# MUCIAN Network - Notice Portal (no login)
 
-## Setup
-1. Firebase Console: enable Firestore, and Authentication (Email/Password + Google).
+Files in public/:
+- index.html : public notice submission form
+- admin.html : admin panel (view notices, edit, download PDF/PNG). Rename it to something secret, e.g. mn-7q4x-panel.html
+
+Setup
+1. Firebase Console > Firestore Database: create it.
 2. Firestore > Rules: paste firestore.rules and Publish.
-3. Create your account (Sign up / Google login on the secret admin link). It will show your UID.
-4. Firestore > Data > Start collection `admins` > Document ID = your UID (add any field, e.g. role = "admin").
-5. Login again - you are now the admin. No email is hard-coded anywhere.
-6. Deploy: `firebase deploy` or upload public/index.html to Vercel. Add your domain under Authentication > Settings > Authorized domains.
+3. Deploy (`firebase deploy` or upload public/ to Vercel).
 
-Admin panel (secret): yoursite.com/#/mn-ctrl-7q4x  (change ADMIN_ROUTE in index.html)
+WARNING: there is no login. Anyone who knows the admin page URL, or calls the Firestore API directly
+with the public config, can read and delete notices. Keep the admin file name secret.

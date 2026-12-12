@@ -2,29 +2,18 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{db}/documents {
 
-    function isAdmin() {
-      return request.auth != null
-        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    function valid() {
+      let d = request.resource.data;
+      return d.headline is string && d.headline.size() <= 120
+        && d.body is string && d.body.size() <= 4000
+        && d.name is string && d.name.size() <= 80
+        && d.subject is string && d.subject.size() <= 200;
     }
 
-    // Admin list: a user can only check their own entry; only the Console can edit it.
-    match /admins/{uid} {
-      allow read: if request.auth != null && request.auth.uid == uid;
-      allow write: if false;
-    }
-
+    // No login: anyone can use the public form, and the admin page works without auth.
     match /notices/{id} {
-      // Anyone can submit a pending notice from the public form
-      allow create: if request.resource.data.status == 'pending'
-        && request.resource.data.source == 'public'
-        && request.resource.data.headline is string
-        && request.resource.data.headline.size() <= 120
-        && request.resource.data.body is string
-        && request.resource.data.body.size() <= 4000
-        && request.resource.data.name is string
-        && request.resource.data.name.size() <= 80;
-      // Only admins can do everything else
-      allow create, read, update, delete: if isAdmin();
+      allow create, update: if valid();
+      allow read, delete: if true;
     }
   }
 }
