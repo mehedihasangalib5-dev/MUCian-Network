@@ -11,7 +11,8 @@ service cloud.firestore {
         && request.resource.data.name is string
         && request.resource.data.name.size() <= 80;
       allow create, read, update, delete: if request.auth != null
-        && request.auth.token.email == 'YOUR_ADMIN_EMAIL';
+        && request.auth.token.email == 'info.mdmehedihassan08@gmail.com'
+        && request.auth.token.email_verified == true;
     }
   }
 }
