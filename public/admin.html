@@ -91,13 +91,13 @@ textarea{min-height:140px;resize:vertical;line-height:1.6}
 .empty{color:var(--mut);text-align:center;padding:22px 8px;font-size:14px}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
 .scroll{overflow:auto;margin-top:18px;border-radius:14px;background:repeating-linear-gradient(45deg,#e9efe9 0 12px,#e3ebe5 12px 24px);padding:22px;border:1px solid var(--line)}
-#sheet{box-shadow:0 20px 50px -12px #0b2a1a55}
+.sheet{box-shadow:0 20px 50px -12px #0b2a1a55}
 .ph{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .ph h2{margin:0}
 /* ---- Notice sheet (A4 @96dpi) ---- */
-#sheet{width:794px;min-height:1123px;background:#fff;padding:28px;margin:0 auto;position:relative;font-family:'Hind Siliguri','Segoe UI',sans-serif;color:#222}
-#sheet .frame{border:3px solid #0f5f3a;min-height:1067px;padding:26px 54px 40px;display:flex;flex-direction:column;position:relative}
-#sheet .bars{display:flex;height:6px;margin:-26px -54px 22px}.bars i{flex:1}
+.sheet{width:794px;height:1123px;flex:none;overflow:hidden;background:#fff;padding:28px;margin:0 auto;position:relative;font-family:'Hind Siliguri','Segoe UI',sans-serif;color:#222}
+.sheet .frame{border:3px solid #0f5f3a;height:1067px;overflow:hidden;padding:26px 54px 40px;display:flex;flex-direction:column;position:relative}
+.sheet .bars{display:flex;height:6px;margin:-26px -54px 22px}.bars i{flex:1}
 .sh{display:flex;align-items:center;gap:26px}.sh img{width:132px;height:auto}
 .sh h1{margin:0;color:#0f5f3a;font-size:34px;letter-spacing:.5px;font-weight:700}
 .sh .t{color:#e0a100;font-weight:700;font-size:14.5px;margin:6px 0 4px}.sh .a{color:#555;font-size:13.5px}
@@ -108,6 +108,7 @@ textarea{min-height:140px;resize:vertical;line-height:1.6}
 .bd{flex:1;margin:18px -10px 0;white-space:pre-wrap;word-break:break-word;font-size:17px;line-height:1.85}
 .sg{align-self:flex-end;text-align:center;width:250px;margin-top:40px;font-size:14px}
 .sg img{height:62px}.sg hr{border:0;border-top:2px solid #0f5f3a;margin:2px 0 6px}.sg b{display:block}.sg em{display:block;font-style:normal;color:#0f5f3a;font-weight:700;font-size:12.5px}
+.pages{display:flex;flex-direction:column;align-items:center;gap:26px}.sheet .bd{overflow:hidden}.sheet.cont .sh .t,.sheet.cont .sh .a{display:none}.sheet.cont .sh img{width:84px}.sheet.cont .sh h1{font-size:26px}
 .ft{background:#0f5f3a;color:#fff;text-align:center;font-size:11.5px;font-weight:700;padding:8px;margin:26px -26px 0}
 </style>
 </head>
@@ -117,7 +118,7 @@ textarea{min-height:140px;resize:vertical;line-height:1.6}
  <nav class="navr" id="nav"></nav></div></header>
 <div id="app"></div>
 <template id="tpl">
-<div id="sheet"><div class="frame">
+<div class="sheet"><div class="frame">
  <div class="bars"><i style="background:#0f5f3a"></i><i style="background:#7bbf3f"></i><i style="background:#f5b80a"></i><i style="background:#2f6db5"></i><i style="background:#d93a35"></i></div>
  <div class="sh"><img class="lg" alt=""><div><h1>MUCIAN NETWORK</h1><div class="t">Mirpur College Student Community &amp; Academic Update Platform</div><div class="a">Mirpur-2, Dhaka-1216 &nbsp;|&nbsp; Knowledge is Power (জ্ঞানই শক্তি)</div></div></div>
  <div class="hr"></div>
@@ -198,23 +199,60 @@ async function viewAdmin(){
   const I=(k,ph,tag='input')=>{const e=el(tag,{placeholder:ph||''});e.value=cur[k]||'';return e};
   const F={ref:I('ref'),date:I('date'),headline:I('headline','Headline'),subject:I('subject','বিষয়'),body:I('body','Notice-এর বিস্তারিত','textarea')};
   F.date.type='date';F.body.style.minHeight='220px';
-  const host=el('div',{class:'scroll'});
-  const render=()=>{host.replaceChildren($('#tpl').content.cloneNode(true));imgs(host);const s=$('#sheet',host);
-   const v={ref:F.ref.value,date:fmtDate(F.date.value),headline:F.headline.value||'Headline',subject:F.subject.value,body:F.body.value};
-   s.querySelectorAll('[data-f]').forEach(n=>n.textContent=v[n.dataset.f])};
-  Object.values(F).forEach(i=>i.addEventListener('input',render));
+  const host=el('div',{class:'scroll'}),pagesBox=el('div',{class:'pages'});host.append(pagesBox);
+  const fitBox=el('input',{type:'checkbox',style:'width:auto;padding:0'});fitBox.checked=true;fitBox.addEventListener('change',()=>render());
+  const fitRow=el('label',{class:'bn',style:'display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0;font-size:14px;margin-top:14px;cursor:pointer'},fitBox,'এক page-এ fit করো (দরকারে font ছোট হবে)');
+  const note=el('div',{class:'sub bn',style:'margin-top:4px'});
+  document.querySelectorAll('.probe').forEach(x=>x.remove());
+  const probe=el('div',{class:'probe',style:'position:absolute;left:-9999px;top:0'}),
+   meas=el('div',{class:'probe',style:"position:absolute;left:-9999px;top:0;width:644px;white-space:pre-wrap;word-break:break-word;font:400 17px/1.85 'Hind Siliguri','Segoe UI',sans-serif"});
+  document.body.append(probe,meas);
+  const mk=(first,last,body,n,N,fs)=>{
+   const sh=$('#tpl').content.cloneNode(true).querySelector('.sheet');
+   const v={ref:F.ref.value,date:fmtDate(F.date.value),headline:F.headline.value||'Headline',subject:F.subject.value,body};
+   sh.querySelectorAll('[data-f]').forEach(x=>x.textContent=v[x.dataset.f]);
+   if(!first){sh.classList.add('cont');sh.querySelector('.hd').remove();sh.querySelector('.sj').remove()}
+   if(!last)sh.querySelector('.sg').remove();
+   if(N>1)sh.querySelector('.ft').textContent+='  •  Page '+n+'/'+N;
+   if(fs)sh.querySelector('.bd').style.fontSize=fs+'px';imgs(sh);return sh};
+  const avail=(first,last)=>{probe.replaceChildren(mk(first,last,'',1,1));return probe.querySelector('.bd').clientHeight};
+  const hgt=t=>{meas.textContent=t||' ';return meas.offsetHeight};
+  const split=text=>{const out=[];let rest=text,first=true;
+   for(let g=0;g<80;g++){
+    if(hgt(rest)<=avail(first,true)){out.push(rest);return out}
+    const H=avail(first,false);let lo=0,hi=rest.length;
+    while(lo<hi){const m=(lo+hi+1)>>1;if(hgt(rest.slice(0,m))<=H)lo=m;else hi=m-1}
+    if(lo>=rest.length)lo=Math.floor(rest.length*0.7);
+    let cut=lo;const w=Math.max(rest.lastIndexOf('\n',cut),rest.lastIndexOf(' ',cut));
+    if(w>cut*0.6)cut=w+1;if(cut<1)cut=Math.max(1,lo);
+    out.push(rest.slice(0,cut).replace(/\s+$/,''));rest=rest.slice(cut).replace(/^\s+/,'');first=false}
+   out.push(rest);return out};
+  const BASE="400 17px/1.85 'Hind Siliguri','Segoe UI',sans-serif";
+  const render=()=>{const text=F.body.value||'';note.textContent='';meas.style.font=BASE;
+   if(fitBox.checked&&text){const A=avail(true,true);
+    for(let fs=17;fs>=11;fs-=0.5){meas.style.font=BASE.replace('17px',fs+'px');
+     if(hgt(text)<=A){meas.style.font=BASE;pagesBox.replaceChildren(mk(true,true,text,1,1,fs));if(fs<17)note.textContent='Font '+fs+'px করে এক page-এ আনা হয়েছে।';return}}
+    meas.style.font=BASE;note.textContent='লেখা এত বড় যে সবচেয়ে ছোট font-এও এক page-এ আঁটছে না, তাই একাধিক page হয়েছে।'}
+   const parts=split(text);pagesBox.replaceChildren(...parts.map((t,i)=>mk(i===0,i===parts.length-1,t,i+1,parts.length)))};
+  let tm;const deb=()=>{clearTimeout(tm);tm=setTimeout(render,120)};
+  document.fonts.ready.then(()=>render());
+  Object.values(F).forEach(i=>i.addEventListener('input',deb));
   const msg=el('div',{class:'msg'});
   const vals=()=>({ref:F.ref.value,date:F.date.value,headline:F.headline.value,subject:F.subject.value,body:F.body.value});
   const save=async(extra={})=>{Object.assign(cur,vals(),extra);await store.save(cur.id,{...vals(),...extra});draw();msg.className='msg ok';msg.textContent='Saved ✓'};
-  const shot=async()=>{await document.fonts.ready;await new Promise(r=>setTimeout(r,50));return html2canvas($('#sheet',host),{scale:2,backgroundColor:'#fff',useCORS:true})};
+  const shot=async(node)=>{await document.fonts.ready;return html2canvas(node,{scale:2,backgroundColor:'#fff',useCORS:true})};
   const fname=()=>(F.ref.value||'notice').replace(/[^\w-]+/g,'_');
-  const dlPDF=async()=>{msg.className='msg';msg.textContent='PDF তৈরি হচ্ছে...';const c=await shot();const {jsPDF}=window.jspdf;
-   const w=210,h=w*c.height/c.width;const pdf=new jsPDF({unit:'mm',format:[w,Math.max(h,297)]});pdf.addImage(c.toDataURL('image/jpeg',.95),'JPEG',0,0,w,h);pdf.save(fname()+'.pdf');msg.textContent=''};
-  const dlImg=async()=>{msg.className='msg';msg.textContent='Image তৈরি হচ্ছে...';const c=await shot();el('a',{href:c.toDataURL('image/png'),download:fname()+'.png'}).click();msg.textContent=''};
-  pane.replaceChildren(el('div',{class:'card'},
+  const sheets=()=>[...pagesBox.querySelectorAll('.sheet')];
+  const dlPDF=async()=>{msg.className='msg';msg.textContent='PDF তৈরি হচ্ছে...';const {jsPDF}=window.jspdf;const pdf=new jsPDF({unit:'mm',format:'a4'});const L=sheets();
+   for(let i=0;i<L.length;i++){const c=await shot(L[i]);if(i)pdf.addPage('a4');pdf.addImage(c.toDataURL('image/jpeg',.95),'JPEG',0,0,210,297)}
+   pdf.save(fname()+'.pdf');msg.textContent=''};
+  const dlImg=async()=>{msg.className='msg';msg.textContent='Image তৈরি হচ্ছে...';const L=sheets();
+   for(let i=0;i<L.length;i++){const c=await shot(L[i]);el('a',{href:c.toDataURL('image/png'),download:fname()+(L.length>1?'_'+(i+1):'')+'.png'}).click();await new Promise(r=>setTimeout(r,350))}
+   msg.textContent=''};
+   pane.replaceChildren(el('div',{class:'card'},
    el('div',{class:'ph'},el('h2',{class:'bn'},'Notice Editor'),cur.source==='public'?el('span',{class:'sub bn'},'Submitted by '+(cur.name||'-')+(cur.contact?' · '+cur.contact:'')):''),
    el('div',{class:'two'},el('div',{},el('label',{},'Ref / স্মারক নং'),F.ref),el('div',{},el('label',{},'Date / তারিখ'),F.date)),
-   el('label',{},'Headline'),F.headline,el('label',{},'বিষয়'),F.subject,el('label',{},'বিস্তারিত'),F.body,
+   el('label',{},'Headline'),F.headline,el('label',{},'বিষয়'),F.subject,el('label',{},'বিস্তারিত'),F.body,fitRow,note,
    el('div',{class:'row'},el('button',{class:'btn alt',onclick:()=>save()},'💾 Save'),el('button',{class:'btn gold',onclick:()=>save({status:'published'})},'✔ Mark Published'),
     el('button',{class:'btn',onclick:dlPDF},'⬇ PDF'),el('button',{class:'btn blue',onclick:dlImg},'⬇ Image (PNG)'),
     el('button',{class:'btn red',onclick:async()=>{if(!confirm('Delete করবেন?'))return;await store.del(cur.id);items=items.filter(i=>i.id!==cur.id);cur=null;draw();edit()}},'Delete')),msg),
