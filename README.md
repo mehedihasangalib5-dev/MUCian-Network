@@ -1,12 +1,11 @@
-# MUCIAN Network – Notice Portal
+# MUCIAN Network - Notice Portal
 
 ## Setup
-1. public/index.html: set ADMIN_EMAIL (top of the script) to your admin email.
-2. firestore.rules: replace YOUR_ADMIN_EMAIL with the same email.
-3. Firebase Console: enable Firestore and Email/Password Auth, add one admin user.
-4. Deploy: `firebase deploy` (needs firebase-tools), or upload public/index.html to Vercel.
-5. Add your domain in Authentication > Settings > Authorized domains.
+1. Firebase Console: enable Firestore, and Authentication (Email/Password + Google).
+2. Firestore > Rules: paste firestore.rules and Publish.
+3. Create your account (Sign up / Google login on the secret admin link). It will show your UID.
+4. Firestore > Data > Start collection `admins` > Document ID = your UID (add any field, e.g. role = "admin").
+5. Login again - you are now the admin. No email is hard-coded anywhere.
+6. Deploy: `firebase deploy` or upload public/index.html to Vercel. Add your domain under Authentication > Settings > Authorized domains.
 
-## Use
-- Public form: yoursite.com/
-- Admin panel (secret): yoursite.com/#/mn-ctrl-7q4x  (change ADMIN_ROUTE in index.html)
+Admin panel (secret): yoursite.com/#/mn-ctrl-7q4x  (change ADMIN_ROUTE in index.html)
